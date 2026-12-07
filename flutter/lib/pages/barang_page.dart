@@ -88,6 +88,10 @@ class _BarangPageState extends State<BarangPage> {
     );
   }
 
+  Future<void> _tambahSatuStok(Barang barang) async {
+    await _aksi(() => _api.ubahStok(barang, barang.stok + 1));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -145,10 +149,20 @@ class _BarangPageState extends State<BarangPage> {
           child: ListTile(
             title: Text(b.nama, style: const TextStyle(fontWeight: FontWeight.w600)),
             subtitle: Text('${b.kode} | Stok: ${b.stok}'),
-            trailing: IconButton(
-              icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Edit',
-              onPressed: () => _bukaForm(barang: b),
+            trailing: Wrap(
+              spacing: 2,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.edit_outlined),
+                  tooltip: 'Edit',
+                  onPressed: () => _bukaForm(barang: b),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.add_circle_outline),
+                  tooltip: 'Tambah stok',
+                  onPressed: () => _tambahSatuStok(b),
+                ),
+              ],
             ),
           ),
         );

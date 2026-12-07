@@ -36,5 +36,14 @@ class BarangApi {
     );
   }
 
+  Future<void> ubahStok(Barang barang, int stok) async {
+    await client.request(
+      _endpoint,
+      'PATCH',
+      id: barang.id,
+      body: {'stok': stok},
+    );
+  }
+
   void close() => client.close();
 }
