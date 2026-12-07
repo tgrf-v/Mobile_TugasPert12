@@ -1,0 +1,38 @@
+# Secrets & Environment
+.env
+.env.*
+*.pem
+*.key
+*credentials*
+*secret*
+*token*
+backend/config.local.php
+
+# Internal / non-public docs
+NOTES.md
+INTERNAL*.md
+*.docx
+*.pdf
+screenshots/
+
+# Dependencies, build, cache
+vendor/
+node_modules/
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+tmp/
