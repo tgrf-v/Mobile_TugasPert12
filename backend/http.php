@@ -22,12 +22,19 @@ function initCorsJsonHeaders(): void {
     }
 }
 
-function jawab(int $status, mixed $data = null): never {
+function jawab(int $status, $data = null): void {
     http_response_code($status);
     if ($status !== 204) {
         echo json_encode($data, JSON_UNESCAPED_UNICODE);
     }
     exit;
+}
+
+function isListArray(array $arr): bool {
+    if ($arr === []) {
+        return true;
+    }
+    return array_keys($arr) === range(0, count($arr) - 1);
 }
 
 function bodyJson(): array {
@@ -37,7 +44,7 @@ function bodyJson(): array {
     } catch (JsonException $e) {
         jawab(400, ['error' => 'JSON tidak valid']);
     }
-    if (!is_array($data) || array_is_list($data)) {
+    if (!is_array($data) || isListArray($data)) {
         jawab(400, ['error' => 'Body harus berupa objek JSON']);
     }
     return $data;

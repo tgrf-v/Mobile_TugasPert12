@@ -49,7 +49,7 @@ try {
         $d = validasiBarang(bodyJson(), true);
         $stmt = $pdo->prepare('INSERT INTO barang (kode, nama, stok) VALUES (?, ?, ?)');
         $stmt->execute([$d['kode'], $d['nama'], $d['stok']]);
-        jawab(201, ['id' => (int)$pdo->lastInsertId(), ...$d]);
+        jawab(201, array_merge(['id' => (int)$pdo->lastInsertId()], $d));
     }
     if ($method === 'PUT') {
         if ($id === null) jawab(400, ['error' => 'PUT membutuhkan id']);
@@ -68,7 +68,9 @@ try {
         // Nama kolom hanya berasal dari daftar izin validasi.
         $set = implode(', ', array_map(fn($k) => "{$k} = ?", array_keys($d)));
         $stmt = $pdo->prepare("UPDATE barang SET {$set} WHERE id = ?");
-        $stmt->execute([...array_values($d), $id]);
+        $params = array_values($d);
+        $params[] = $id;
+        $stmt->execute($params);
         $check = $pdo->prepare('SELECT id, kode, nama, stok FROM barang WHERE id=?');
         $check->execute([$id]);
         $row = $check->fetch();

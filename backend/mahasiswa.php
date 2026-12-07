@@ -77,7 +77,7 @@ try {
             'INSERT INTO mahasiswa (nim, nama, prodi, angkatan, email) VALUES (?, ?, ?, ?, ?)'
         );
         $stmt->execute([$d['nim'], $d['nama'], $d['prodi'], $d['angkatan'], $d['email']]);
-        jawab(201, ['id' => (int)$pdo->lastInsertId(), ...$d]);
+        jawab(201, array_merge(['id' => (int)$pdo->lastInsertId()], $d));
     }
     if ($method === 'PUT') {
         if ($id === null) {
@@ -106,7 +106,9 @@ try {
         // Nama kolom hanya berasal dari daftar izin validasi.
         $set = implode(', ', array_map(fn($k) => "{$k} = ?", array_keys($d)));
         $stmt = $pdo->prepare("UPDATE mahasiswa SET {$set} WHERE id = ?");
-        $stmt->execute([...array_values($d), $id]);
+        $params = array_values($d);
+        $params[] = $id;
+        $stmt->execute($params);
         $check = $pdo->prepare(
             'SELECT id, nim, nama, prodi, angkatan, email FROM mahasiswa WHERE id=?'
         );
