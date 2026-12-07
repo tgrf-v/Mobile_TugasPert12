@@ -19,5 +19,13 @@ class BarangApi {
         .toList();
   }
 
+  Future<void> tambah(String kode, String nama, int stok) async {
+    await client.request(
+      _endpoint,
+      'POST',
+      body: {'kode': kode, 'nama': nama, 'stok': stok},
+    );
+  }
+
   void close() => client.close();
 }

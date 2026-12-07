@@ -4,6 +4,7 @@ import '../models/barang.dart';
 import '../services/api_client.dart';
 import '../services/barang_api.dart';
 import '../widgets/data_state_view.dart';
+import 'barang_form_page.dart';
 
 class BarangPage extends StatefulWidget {
   final BarangApi? api;
@@ -52,6 +53,34 @@ class _BarangPageState extends State<BarangPage> {
     }
   }
 
+  Future<void> _aksi(Future<void> Function() fn) async {
+    try {
+      await fn();
+      if (!mounted) return;
+      await _muat();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$e')),
+      );
+    }
+  }
+
+  Future<void> _bukaFormTambah() async {
+    final hasil = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(builder: (_) => const BarangFormPage()),
+    );
+    if (hasil == null || !mounted) return;
+    await _aksi(
+      () => _api.tambah(
+        hasil['kode'] as String,
+        hasil['nama'] as String,
+        hasil['stok'] as int,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -72,6 +101,11 @@ class _BarangPageState extends State<BarangPage> {
             child: _buildBody(),
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _bukaFormTambah,
+        tooltip: 'Tambah Barang',
+        child: const Icon(Icons.add),
       ),
     );
   }
