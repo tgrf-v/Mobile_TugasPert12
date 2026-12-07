@@ -27,5 +27,14 @@ class BarangApi {
     );
   }
 
+  Future<void> ubah(Barang barang, String kode, String nama, int stok) async {
+    await client.request(
+      _endpoint,
+      'PUT',
+      id: barang.id,
+      body: {'kode': kode, 'nama': nama, 'stok': stok},
+    );
+  }
+
   void close() => client.close();
 }

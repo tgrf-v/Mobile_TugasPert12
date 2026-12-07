@@ -66,18 +66,25 @@ class _BarangPageState extends State<BarangPage> {
     }
   }
 
-  Future<void> _bukaFormTambah() async {
+  Future<void> _bukaForm({Barang? barang}) async {
     final hasil = await Navigator.push<Map<String, dynamic>>(
       context,
-      MaterialPageRoute(builder: (_) => const BarangFormPage()),
+      MaterialPageRoute(builder: (_) => BarangFormPage(barang: barang)),
     );
     if (hasil == null || !mounted) return;
     await _aksi(
-      () => _api.tambah(
-        hasil['kode'] as String,
-        hasil['nama'] as String,
-        hasil['stok'] as int,
-      ),
+      () => barang == null
+          ? _api.tambah(
+              hasil['kode'] as String,
+              hasil['nama'] as String,
+              hasil['stok'] as int,
+            )
+          : _api.ubah(
+              barang,
+              hasil['kode'] as String,
+              hasil['nama'] as String,
+              hasil['stok'] as int,
+            ),
     );
   }
 
@@ -103,7 +110,7 @@ class _BarangPageState extends State<BarangPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _bukaFormTambah,
+        onPressed: () => _bukaForm(),
         tooltip: 'Tambah Barang',
         child: const Icon(Icons.add),
       ),
@@ -138,6 +145,11 @@ class _BarangPageState extends State<BarangPage> {
           child: ListTile(
             title: Text(b.nama, style: const TextStyle(fontWeight: FontWeight.w600)),
             subtitle: Text('${b.kode} | Stok: ${b.stok}'),
+            trailing: IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: 'Edit',
+              onPressed: () => _bukaForm(barang: b),
+            ),
           ),
         );
       },
