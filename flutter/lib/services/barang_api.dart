@@ -45,5 +45,9 @@ class BarangApi {
     );
   }
 
+  Future<void> hapus(Barang barang) async {
+    await client.request(_endpoint, 'DELETE', id: barang.id);
+  }
+
   void close() => client.close();
 }
