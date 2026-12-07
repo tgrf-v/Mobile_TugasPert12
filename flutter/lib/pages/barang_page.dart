@@ -1,33 +1,112 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import '../models/barang.dart';
+import '../services/api_client.dart';
+import '../services/barang_api.dart';
+import '../widgets/data_state_view.dart';
 
-class BarangPage extends StatelessWidget {
-  const BarangPage({super.key});
+class BarangPage extends StatefulWidget {
+  final BarangApi? api;
+
+  const BarangPage({super.key, this.api});
+
+  @override
+  State<BarangPage> createState() => _BarangPageState();
+}
+
+class _BarangPageState extends State<BarangPage> {
+  late final BarangApi _api;
+  late final bool _ownsApi;
+  List<Barang> _daftar = [];
+  bool _loading = false;
+  String? _pesanError;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsApi = widget.api == null;
+    _api = widget.api ?? BarangApi(ApiClient(http.Client()));
+    _muat();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsApi) _api.close();
+    super.dispose();
+  }
+
+  Future<void> _muat() async {
+    setState(() {
+      _loading = true;
+      _pesanError = null;
+    });
+    try {
+      final hasil = await _api.semua();
+      if (!mounted) return;
+      setState(() => _daftar = hasil);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _pesanError = '$e');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Tahap 1: JSON lokal untuk memahami model sebelum komunikasi HTTP.
-    const jsonLokal = '[{"id":1,"kode":"B001","nama":"Laptop","stok":5}]';
-    final daftar = (jsonDecode(jsonLokal) as List)
-        .map((item) => Barang.fromJson(item as Map<String, dynamic>))
-        .toList();
-
     return Scaffold(
-      appBar: AppBar(title: const Text('Inventaris Laboratorium')),
-      body: ListView.builder(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        itemCount: daftar.length,
-        itemBuilder: (context, index) {
-          final barang = daftar[index];
-          return Card(
-            child: ListTile(
-              title: Text(barang.nama),
-              subtitle: Text('${barang.kode} | Stok: ${barang.stok}'),
-            ),
-          );
-        },
+      appBar: AppBar(
+        title: const Text('Inventaris Laboratorium'),
+        actions: [
+          IconButton(
+            onPressed: _loading ? null : _muat,
+            tooltip: 'Muat ulang',
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
       ),
+      body: Column(
+        children: [
+          if (_loading) const LinearProgressIndicator(),
+          Expanded(
+            child: _buildBody(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_pesanError != null && _daftar.isEmpty) {
+      return DataStateView(
+        icon: Icons.cloud_off_rounded,
+        iconColor: const Color(0xFFDC2626),
+        title: 'Gagal Memuat Data',
+        message: _pesanError!,
+        onRetry: _loading ? null : _muat,
+      );
+    }
+    if (_daftar.isEmpty) {
+      return DataStateView(
+        icon: Icons.inventory_2_outlined,
+        title: _loading ? 'Memuat Data...' : 'Belum Ada Barang',
+        message: _loading
+            ? 'Mengambil daftar inventaris dari server PHP + MySQL.'
+            : 'Daftar barang masih kosong. Tambahkan barang pertama Anda.',
+      );
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: _daftar.length,
+      itemBuilder: (context, index) {
+        final b = _daftar[index];
+        return Card(
+          child: ListTile(
+            title: Text(b.nama, style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text('${b.kode} | Stok: ${b.stok}'),
+          ),
+        );
+      },
     );
   }
 }
