@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'pages/barang_page.dart';
+import 'pages/home_page.dart';
 
 void main() => runApp(const InventarisApp());
 
@@ -58,7 +58,7 @@ class InventarisApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const BarangPage(),
+      home: const HomePage(),
     );
   }
 }
