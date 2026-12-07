@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'pages/barang_page.dart';
 
 void main() => runApp(const InventarisApp());
 
@@ -58,18 +59,6 @@ class InventarisApp extends StatelessWidget {
         ),
       ),
       home: const BarangPage(),
-    );
-  }
-}
-
-class BarangPage extends StatelessWidget {
-  const BarangPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Inventaris Laboratorium')),
-      body: const Center(child: Text('Tahap 0: Kerangka Flutter')),
     );
   }
 }
